@@ -41,4 +41,4 @@ The baseline prefers private vaults and Azure RBAC. Alternative controls can be 
 [Storage settings](https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version) · [CLI reference](https://learn.microsoft.com/cli/azure/storage/account) · [Key Vault](https://learn.microsoft.com/azure/key-vault/general/best-practices)
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
