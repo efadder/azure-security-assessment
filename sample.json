@@ -1,0 +1,21 @@
+[
+  {
+    "kind": "storage",
+    "name": "demo-reports",
+    "https": true,
+    "tls": "TLS1_2",
+    "blob": true
+  },
+  {
+    "kind": "web",
+    "name": "demo-checkout",
+    "https": false
+  },
+  {
+    "kind": "vault",
+    "name": "demo-keys",
+    "purge": true,
+    "rbac": true,
+    "public": null
+  }
+]
