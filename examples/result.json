@@ -1,0 +1,84 @@
+{
+  "project": "Cloud Security Posture Management",
+  "input_sha256": "89fc5995d6803e42c84d9161a4ecf9ba23d5379ca4e742afb9add2f87debeee5",
+  "decisions": [
+    {
+      "status": "hold",
+      "subject": "site-checkout · httpsOnly",
+      "evidence": "Regression",
+      "action": "Validate client impact in staging and plan a scoped correction.",
+      "owner": "Commerce",
+      "metrics": {
+        "previous": "pass",
+        "current": "fail",
+        "observed": false,
+        "critical": true
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "storage-reports · allowBlobPublicAccess",
+      "evidence": "Meets baseline",
+      "action": "Retain the snapshot with the change record.",
+      "owner": "Analytics",
+      "metrics": {
+        "previous": "pass",
+        "current": "pass",
+        "observed": false,
+        "critical": false
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "storage-reports · minimumTlsVersion",
+      "evidence": "Meets baseline",
+      "action": "Retain the snapshot with the change record.",
+      "owner": "Analytics",
+      "metrics": {
+        "previous": "pass",
+        "current": "pass",
+        "observed": "TLS1_2",
+        "critical": false
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "storage-reports · supportsHttpsTrafficOnly",
+      "evidence": "Meets baseline",
+      "action": "Retain the snapshot with the change record.",
+      "owner": "Analytics",
+      "metrics": {
+        "previous": "pass",
+        "current": "pass",
+        "observed": true,
+        "critical": false
+      }
+    },
+    {
+      "status": "clear",
+      "subject": "vault-demo · enablePurgeProtection",
+      "evidence": "Remediated",
+      "action": "Retain the snapshot with the change record.",
+      "owner": "Platform",
+      "metrics": {
+        "previous": "fail",
+        "current": "pass",
+        "observed": true,
+        "critical": false
+      }
+    },
+    {
+      "status": "review",
+      "subject": "vault-demo · enableRbacAuthorization",
+      "evidence": "Missing evidence",
+      "action": "Reconcile inventory coverage and inspect the resource-specific setting.",
+      "owner": "Platform",
+      "metrics": {
+        "previous": "pass",
+        "current": "unknown",
+        "observed": null,
+        "critical": false
+      }
+    }
+  ]
+}

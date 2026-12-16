@@ -1,44 +1,50 @@
-# Azure Security Assessment
+# Cloud Security Posture Management
 
-Review Azure storage, web app and vault settings from offline inventory snapshots. Includes Azure CLI export steps and evidence reports.
+**Did yesterday’s change fix one control while another regressed?**
 
-**Question** · Which settings require attention, and which ones could we simply not observe?
+![Sample outcomes](preview.svg)
+
+Compare two Azure Resource Graph snapshots across App Service, Key Vault and Storage. An indexed join separates regressions from ongoing findings, evidence gaps and confirmed fixes. A resource disappearing from inventory does not close a finding.
+
+## Try it offline
+
+Download or clone this repository. From the repository root, run the following with Python 3.11+ using only the standard library. The sample is fictional. No credentials or cloud account are needed.
 
 ```sh
-python assess.py sample.json
-python assess.py sample.json --csv
-python -m unittest -v
+python run.py
+python -m unittest discover -v
+python run.py --benchmark
 ```
 
-Python 3.10+ with no dependencies. The sample yields **4 passes, 2 reviews and 1 unknown**. A missing value never counts as a pass. The tool does not contact Azure.
+Open `local/index.html` in a browser. Filter by outcome, search the evidence and expand a decision to see its owner and next action. 
 
-## Collect a snapshot
+[Example input](examples/input.json) · [Machine-readable output](examples/result.json) · [Decision logic](engine.py) · [Edge cases](test_engine.py)
 
-Use a read-only account in an authorized subscription. Check the active subscription in Azure CLI first. Keep exports in a private folder outside this repository. This example requires Bash and jq.
+## What the sample shows
 
-```bash
-set -euo pipefail
-umask 077
-az account show --query '{name:name,id:id}'
-mkdir -p local
-az storage account list --query '[].{kind:`"storage"`,name:name,https:enableHttpsTrafficOnly,tls:minimumTlsVersion,blob:allowBlobPublicAccess}' -o json >local/storage.json
-az webapp list --query '[].{kind:`"web"`,name:name,https:httpsOnly}' -o json >local/web.json
-az keyvault list --query '[].{kind:`"vault"`,name:name,purge:properties.enablePurgeProtection,rbac:properties.enableRbacAuthorization,public:properties.publicNetworkAccess}' -o json >local/vault.json
-jq -s 'add' local/{storage,web,vault}.json >local/inventory.json
-python assess.py local/inventory.json --csv >local/report.csv
-```
+| Subject | Decision | Evidence |
+|---|---|---|
+| site-checkout · httpsOnly | HOLD | Regression |
+| storage-reports · allowBlobPublicAccess | CLEAR | Meets baseline |
+| storage-reports · minimumTlsVersion | CLEAR | Meets baseline |
+| storage-reports · supportsHttpsTrafficOnly | CLEAR | Meets baseline |
+| vault-demo · enablePurgeProtection | CLEAR | Remediated |
+| vault-demo · enableRbacAuthorization | REVIEW | Missing evidence |
 
-## How to use the results
+**Change one assumption.** Remove the checkout site from the current export. The regression becomes an evidence gap. Restore it with HTTPS enabled to verify the control.
 
-| Review | Evidence to request before remediation |
-|---|---|
-| Transport | Confirm legacy client usage and test TLS compatibility in staging. |
-| Blob access | Inspect container ACLs. Account permission alone does not establish public exposure. |
-| Vault | Verify network paths, recovery ownership and effective permissions before changing access models. |
+## Review boundaries
 
-The baseline prefers private vaults and Azure RBAC. Alternative controls can be valid. Confirm unknowns with a resource-specific read. Compare the inventory count with your expected scope. This covers selected management-plane settings only, excluding data-plane access, slots and effective firewall reachability. CSV values are intended for a data parser. Import identifiers as text.
+Run the read-only query in an authorized scope twice, collect every page, and place the two arrays under previous and current. Supply lowercase resource IDs in owners and critical. Export selected fields only. Six management-plane checks do not establish effective data access or connectivity. No cloud changes are made.
 
-[Storage settings](https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version) · [CLI reference](https://learn.microsoft.com/cli/azure/storage/account) · [Key Vault](https://learn.microsoft.com/azure/key-vault/general/best-practices)
+Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
 
----
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
+`--require-clear` returns 1 if any decision needs review or a hold. Invalid input exits nonzero. A clear decision applies only to the named check. This repository ships no scheduled jobs.
+
+## Reproduction notes
+
+The submitted fixture produced 6 decisions. The local run passed 9 Python tests on Python 3.12.16. The benchmark measured median 0.0088 ms | p95 0.0215 ms across 51 warm evaluations of this small fixture on one shared Linux worker. Timing excludes I/O, rendering and setup. This is a reproducibility check, not a throughput or production claim.
+
+[Resource Graph query](snapshot.kql) · [Azure Resource Graph](https://learn.microsoft.com/azure/governance/resource-graph/overview)
+
+[Earlier exercises and documentation](FOUNDATIONS.md) · [All ten projects](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)

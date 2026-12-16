@@ -1,0 +1,10 @@
+Resources
+| where type in~ ('microsoft.storage/storageaccounts', 'microsoft.keyvault/vaults', 'microsoft.web/sites')
+| project id, type, properties=bag_pack(
+    'httpsOnly', properties.httpsOnly,
+    'enablePurgeProtection', properties.enablePurgeProtection,
+    'enableRbacAuthorization', properties.enableRbacAuthorization,
+    'supportsHttpsTrafficOnly', properties.supportsHttpsTrafficOnly,
+    'minimumTlsVersion', properties.minimumTlsVersion,
+    'allowBlobPublicAccess', properties.allowBlobPublicAccess)
+| order by id asc

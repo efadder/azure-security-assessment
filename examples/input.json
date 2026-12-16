@@ -1,0 +1,61 @@
+{
+  "previous": [
+    {
+      "type": "microsoft.web/sites",
+      "id": "site-checkout",
+      "properties": {
+        "httpsOnly": true
+      }
+    },
+    {
+      "type": "microsoft.keyvault/vaults",
+      "id": "vault-demo",
+      "properties": {
+        "enablePurgeProtection": false,
+        "enableRbacAuthorization": true
+      }
+    },
+    {
+      "type": "microsoft.storage/storageaccounts",
+      "id": "storage-reports",
+      "properties": {
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "minimumTlsVersion": "TLS1_2"
+      }
+    }
+  ],
+  "current": [
+    {
+      "type": "microsoft.web/sites",
+      "id": "site-checkout",
+      "properties": {
+        "httpsOnly": false
+      }
+    },
+    {
+      "type": "microsoft.keyvault/vaults",
+      "id": "vault-demo",
+      "properties": {
+        "enablePurgeProtection": true
+      }
+    },
+    {
+      "type": "microsoft.storage/storageaccounts",
+      "id": "storage-reports",
+      "properties": {
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "minimumTlsVersion": "TLS1_2"
+      }
+    }
+  ],
+  "critical": [
+    "site-checkout"
+  ],
+  "owners": {
+    "site-checkout": "Commerce",
+    "vault-demo": "Platform",
+    "storage-reports": "Analytics"
+  }
+}
