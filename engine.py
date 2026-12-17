@@ -10,11 +10,17 @@ RULES = {
 }
 
 
+def resource_id(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Missing resource ID")
+    return value.strip().lower()
+
+
 def snapshot(rows):
     result, seen = {}, set()
     for row in rows:
-        key = row["id"].strip().lower()
-        if not key or key in seen:
+        key = resource_id(row["id"])
+        if key in seen:
             raise ValueError("Duplicate or blank resource ID")
         seen.add(key)
         for field, expected in RULES[row["type"].lower()].items():
@@ -27,21 +33,32 @@ def snapshot(rows):
 
 def evaluate(data):
     before, after = snapshot(data["previous"]), snapshot(data["current"])
+    if not isinstance(data["critical"], list):
+        raise ValueError("Expected a list of critical IDs")
+    critical = {resource_id(k) for k in data["critical"]}
+    owners = {resource_id(k): v for k, v in data["owners"].items()}
+    if len(owners) != len(data["owners"]):
+        raise ValueError("Conflicting owner records")
     results = []
-    for key, field in sorted(set(before) | set(after)):
+    covered = {key for key, _ in before.keys() | after.keys()}
+    for key in critical - covered:
+        results.append(decision("review", key + " · inventory", "Missing from both exports",
+                                "Confirm scope and collection coverage before assessing controls.",
+                                owners.get(key, "Unassigned"), critical=True))
+    for key, field in before.keys() | after.keys():
         old, _ = before.get((key, field), ("absent", None))
         new, value = after.get((key, field), ("absent", None))
         if new == "pass":
             outcome, change = "clear", "Remediated" if old == "fail" else "Meets baseline"
             action = "Retain the snapshot with the change record."
         elif new == "fail":
-            outcome = "hold" if old == "pass" or key in data["critical"] else "review"
+            outcome = "hold" if old == "pass" or key in critical else "review"
             change = "Regression" if old == "pass" else "Baseline deviation"
             action = "Validate client impact in staging and plan a scoped correction."
         else:
             outcome, change = "review", "Missing evidence"
             action = "Reconcile inventory coverage and inspect the resource-specific setting."
         results.append(decision(outcome, key + " · " + field, change, action,
-                                data["owners"].get(key, "Unassigned"), previous=old,
-                                current=new, observed=value, critical=key in data["critical"]))
-    return results
+                                owners.get(key, "Unassigned"), previous=old,
+                                current=new, observed=value, critical=key in critical))
+    return sorted(results, key=lambda row: row["subject"])
