@@ -41,3 +41,13 @@ class Decisions(unittest.TestCase):
         row = evaluate(d)[0]
         self.assertEqual(row["subject"], "offline-site · inventory")
         self.assertEqual(row["status"], "review")
+
+    def test_export_must_be_an_array(self):
+        with self.assertRaises(ValueError):
+            evaluate(example() | {"current": {}})
+
+    def test_resource_type_cannot_change_silently(self):
+        d = example()
+        d["current"][0]["type"] = "microsoft.keyvault/vaults"
+        with self.assertRaises(ValueError):
+            evaluate(d)

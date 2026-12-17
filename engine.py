@@ -17,6 +17,8 @@ def resource_id(value):
 
 
 def snapshot(rows):
+    if not isinstance(rows, list):
+        raise ValueError("Expected an array of inventory records")
     result, seen = {}, set()
     for row in rows:
         key = resource_id(row["id"])
@@ -33,6 +35,13 @@ def snapshot(rows):
 
 def evaluate(data):
     before, after = snapshot(data["previous"]), snapshot(data["current"])
+    types = {}
+    for rows in (data["previous"], data["current"]):
+        for record in rows:
+            key = resource_id(record["id"])
+            kind = record["type"].lower()
+            if types.setdefault(key, kind) != kind:
+                raise ValueError("The same resource ID has conflicting types")
     if not isinstance(data["critical"], list):
         raise ValueError("Expected a list of critical IDs")
     critical = {resource_id(k) for k in data["critical"]}
